@@ -1,0 +1,48 @@
+<div class="app-shell">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a routerLink="/dashboard" class="brand">
+        <span class="brand-mark" aria-hidden="true">SMS</span>
+        <span class="brand-text">{{ title }}</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          Dashboard
+        </a>
+        <a
+          routerLink="/students"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          Students
+        </a>
+        <a
+          routerLink="/students/add"
+          routerLinkActive="active"
+          class="btn btn-primary btn-sm nav-cta"
+        >
+          + Add Student
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Student Management System &mdash; Assignment 1 (Angular Frontend)</span>
+      <span class="footer-note">In-memory data resets on full page refresh</span>
+    </div>
+  </footer>
+</div>

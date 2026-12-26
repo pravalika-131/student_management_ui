@@ -1,0 +1,151 @@
+<section class="student-list-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Students</h1>
+      <p class="page-subtitle">
+        Search, review, edit, or remove student records stored in the system.
+      </p>
+    </div>
+    <a routerLink="/students/add" class="btn btn-primary">+ Register Student</a>
+  </div>
+
+  @if (feedback) {
+    <div
+      class="alert"
+      [class.alert-success]="feedback.type === 'success'"
+      [class.alert-error]="feedback.type === 'error'"
+      [class.alert-info]="feedback.type === 'info'"
+      role="status"
+    >
+      <span>{{ feedback.text }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="dismissFeedback()"
+        aria-label="Dismiss message"
+      >
+        &times;
+      </button>
+    </div>
+  }
+
+  <!-- Search & Count Toolbar -->
+  <div class="card toolbar">
+    <div class="search-box">
+      <label for="student-search" class="sr-only">Search students</label>
+      <input
+        id="student-search"
+        type="text"
+        class="search-input"
+        placeholder="Search by name, email, or course..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+      />
+      @if (searchQuery.trim()) {
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          (click)="clearSearch()"
+        >
+          Clear
+        </button>
+      }
+    </div>
+
+    <span class="result-count">
+      Showing <strong>{{ students.length }}</strong> of <strong>{{ totalCount }}</strong>
+      {{ totalCount === 1 ? 'student' : 'students' }}
+    </span>
+  </div>
+
+  <!-- Students Table or Empty State -->
+  <div class="card table-card">
+    @if (students.length > 0) {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Course</th>
+              <th>Age</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students; track student.id) {
+              <tr>
+                <td class="id-cell">#{{ student.id }}</td>
+                <td class="name-cell">{{ student.fullName }}</td>
+                <td class="email-cell">{{ student.email }}</td>
+                <td>
+                  <span class="badge">{{ student.course }}</span>
+                </td>
+                <td>{{ student.age }}</td>
+                <td class="actions-cell">
+                  <a
+                    [routerLink]="['/students/edit', student.id]"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Edit
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-danger-outline btn-sm"
+                    (click)="requestDelete(student)"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (totalCount === 0) {
+      <div class="empty-state">
+        <h2>No students registered yet</h2>
+        <p>Start by adding your first student to the management system.</p>
+        <a routerLink="/students/add" class="btn btn-primary">+ Register First Student</a>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h2>No matching students found</h2>
+        <p>No records match "<strong>{{ searchQuery }}</strong>". Try another name, email, or course.</p>
+        <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+          Clear Search
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  @if (studentPendingDelete) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div
+        class="modal card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="delete-modal-title" class="modal-title">Confirm Deletion</h2>
+        <p class="modal-body">
+          Are you sure you want to delete
+          <strong>{{ studentPendingDelete.fullName }}</strong>
+          (ID #{{ studentPendingDelete.id }}, {{ studentPendingDelete.course }})?
+          This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="cancelDelete()">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+            Yes, Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

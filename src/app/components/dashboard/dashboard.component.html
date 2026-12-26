@@ -1,0 +1,110 @@
+<section class="dashboard">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">
+        Overview of registered students, enrolled courses, and quick management actions.
+      </p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/students" class="btn btn-secondary">View All Students</a>
+      <a routerLink="/students/add" class="btn btn-primary">+ Register Student</a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <div class="stats-grid">
+    <div class="card stat-card">
+      <span class="stat-label">Total Students</span>
+      <strong class="stat-value">{{ totalStudents }}</strong>
+      <span class="stat-hint">Currently enrolled (in-memory)</span>
+    </div>
+
+    <div class="card stat-card">
+      <span class="stat-label">Active Courses</span>
+      <strong class="stat-value">{{ totalCourses }}</strong>
+      <span class="stat-hint">Courses with registered students</span>
+    </div>
+
+    <div class="card stat-card">
+      <span class="stat-label">Average Age</span>
+      <strong class="stat-value">{{ totalStudents > 0 ? averageAge : '—' }}</strong>
+      <span class="stat-hint">Years across all records</span>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Course Distribution -->
+    <div class="card panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Students by Course</h2>
+        <span class="panel-meta">{{ totalCourses }} active</span>
+      </div>
+
+      @if (courseStats.length > 0) {
+        <ul class="course-list">
+          @for (stat of courseStats; track stat.course) {
+            <li class="course-item">
+              <div class="course-row">
+                <span class="course-name">{{ stat.course }}</span>
+                <span class="course-count">
+                  {{ stat.count }} {{ stat.count === 1 ? 'student' : 'students' }} ({{ stat.percentage }}%)
+                </span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" [style.width.%]="stat.percentage"></div>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty-inline">
+          <p>No course data yet. Register a student to see the breakdown.</p>
+        </div>
+      }
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="card panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Recent Registrations</h2>
+        <a routerLink="/students" class="panel-link">Manage all &rarr;</a>
+      </div>
+
+      @if (recentStudents.length > 0) {
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Age</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (student of recentStudents; track student.id) {
+                <tr>
+                  <td class="id-cell">#{{ student.id }}</td>
+                  <td>
+                    <div class="student-name">{{ student.fullName }}</div>
+                    <div class="student-email">{{ student.email }}</div>
+                  </td>
+                  <td>
+                    <span class="badge">{{ student.course }}</span>
+                  </td>
+                  <td>{{ student.age }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-inline">
+          <p>No students have been registered yet.</p>
+          <a routerLink="/students/add" class="btn btn-primary btn-sm">Register First Student</a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
